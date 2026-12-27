@@ -48,9 +48,36 @@ Table, JSON, Markdown (paste into a PR), or a self-contained HTML report (no JS,
 
 ## Demo
 
+Sample output (trimmed):
+
+```text
+Supply-chain score: 0/100 (F)  packages 2 -> 3  +1 -0 changed 1 (major 1)
+
+FINDINGS
+[CRITICAL] DT001 lodash: Integrity hash changed for same version 4.17.20 — possible tampering or registry re-publish. Fix: Verify against registry provenance; do not merge until explained.
+[CRITICAL] DT007 reqeusts: Name is 2 edit(s) from popular 'requests' — possible typosquat. Fix: Confirm exact intended package name.
+[HIGH] DT003 reqeusts: New package runs an install script. Fix: Review script; consider ignore-scripts.
+[HIGH] DT004 reqeusts: New package from url source, not registry. Fix: Use registry release with integrity hash.
+[HIGH] DT008 react: Major upgrade 17.0.2 → 19.0.0. Fix: Read changelog; run full test suite.
+```
+
 ```bash
 dependency-time-machine examples/old/package-lock.json examples/new/package-lock.json
 # -> DT001 lodash hash tampered, DT007 reqeusts typosquat + install script, react major jump
 ```
 
 MIT © Manas Jena. Built because reviewing lockfile diffs by eye does not scale, and supply-chain attacks live exactly where nobody looks.
+
+## Contributing
+
+Issues and pull requests are welcome. Please include a minimal reproduction
+(input file or scenario) for bugs, and a failing test for behaviour changes.
+
+```bash
+pip install -e . pytest
+python -m pytest -q
+```
+
+Keep changes small and deterministic: no network calls in tests, no new
+runtime dependencies without discussion, and never print secret values in
+reports or test output.
