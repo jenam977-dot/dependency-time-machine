@@ -1,0 +1,16 @@
+[build-system]
+requires=["setuptools>=61"]
+build-backend="setuptools.build_meta"
+[project]
+name="lockfile-time-machine"
+version="0.1.0"
+description="Diff two lockfiles and score supply-chain risk: tampered hashes, typosquats, install scripts, source moves, major jumps"
+readme="README.md"
+requires-python=">=3.10"
+license={text="MIT"}
+authors=[{name="Manas Jena"}]
+keywords=["lockfile","supply-chain","dependencies","security","ci"]
+[project.scripts]
+dependency-time-machine="dependency_time_machine.cli:main"
+[tool.setuptools.packages.find]
+where=["src"]
