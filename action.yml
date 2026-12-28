@@ -1,0 +1,62 @@
+name: Dependency Time Machine
+description: Diff two lockfiles in CI and score supply-chain risk — tampered hashes, typosquats, install scripts, source moves.
+author: Manas Jena
+branding:
+  icon: package
+  color: red
+inputs:
+  old:
+    description: Baseline lockfile
+    required: true
+  new:
+    description: Candidate lockfile
+    required: true
+  fail-on:
+    description: "Fail the job if any finding is at least this severe: low, medium, high or critical (empty = report only)"
+    required: false
+    default: "high"
+  min-score:
+    description: Fail the job if the supply-chain score (0-100) is below this (empty = off)
+    required: false
+    default: ""
+  format:
+    description: "Report format: table, json, markdown or html"
+    required: false
+    default: "table"
+  version:
+    description: lockfile-time-machine version to install from PyPI (empty = latest)
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install Dependency Time Machine
+      shell: bash
+      env:
+        DTM_VERSION: ${{ inputs.version }}
+      run: |
+        if [ -n "$DTM_VERSION" ]; then
+          pip install "lockfile-time-machine==$DTM_VERSION"
+        else
+          pip install lockfile-time-machine
+        fi
+    - name: Diff lockfiles
+      shell: bash
+      env:
+        DTM_OLD: ${{ inputs.old }}
+        DTM_NEW: ${{ inputs.new }}
+        DTM_FAIL_ON: ${{ inputs.fail-on }}
+        DTM_MIN_SCORE: ${{ inputs.min-score }}
+        DTM_FORMAT: ${{ inputs.format }}
+      run: |
+        args=("$DTM_OLD" "$DTM_NEW" --format "$DTM_FORMAT")
+        if [ -n "$DTM_FAIL_ON" ]; then
+          args+=(--fail-on "$DTM_FAIL_ON")
+        fi
+        if [ -n "$DTM_MIN_SCORE" ]; then
+          args+=(--min-score "$DTM_MIN_SCORE")
+        fi
+        dependency-time-machine "${args[@]}"

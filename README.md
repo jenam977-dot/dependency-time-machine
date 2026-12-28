@@ -4,6 +4,19 @@
 
 Dependency Time Machine replays two lockfile snapshots and answers one question with proof: **is this dependency change safe to merge?**
 
+As a GitHub Action:
+
+```yaml
+- uses: actions/checkout@v4
+- uses: jenam977-dot/dependency-time-machine@v0.2.0
+  with:
+    old: old/package-lock.json
+    new: package-lock.json
+    fail-on: high
+```
+
+Or directly:
+
 ```bash
 pip install lockfile-time-machine
 dependency-time-machine old/package-lock.json new/package-lock.json
