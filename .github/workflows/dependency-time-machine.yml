@@ -1,0 +1,11 @@
+name: Dependency Time Machine (dogfood)
+on: [push, pull_request]
+jobs:
+  dependency-time-machine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          old: examples/old/package-lock.json
+          new: examples/old/package-lock.json
